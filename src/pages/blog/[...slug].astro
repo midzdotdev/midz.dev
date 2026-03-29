@@ -1,0 +1,50 @@
+---
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const blog = await getCollection('blog');
+  return blog.map(entry => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const allBible = await getCollection('bible');
+const relatedPages = allBible.filter(p =>
+  entry.data.relatedBible.some(ref => p.id === ref)
+);
+---
+
+<BlogLayout title={entry.data.title} description={entry.data.description}>
+  <article class="prose prose-gray max-w-none">
+    <header class="not-prose mb-8">
+      <time class="text-sm text-gray-500">{entry.data.date.toISOString().slice(0, 10)}</time>
+      <h1 class="text-3xl font-bold mt-2">{entry.data.title}</h1>
+      <div class="flex gap-2 mt-3">
+        {entry.data.tags.map(tag => (
+          <span class="text-xs px-2 py-1 bg-gray-100 rounded text-gray-600">#{tag}</span>
+        ))}
+      </div>
+    </header>
+    <Content />
+  </article>
+
+  {relatedPages.length > 0 && (
+    <aside class="mt-12 border-t border-gray-200 pt-6">
+      <h2 class="text-sm font-medium text-gray-600 mb-3">Related Bible Pages</h2>
+      <ul class="space-y-2">
+        {relatedPages.map(page => (
+          <li>
+            <a href={`/bible/${page.id}`} class="text-sm text-blue-600 hover:underline">
+              {page.data.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )}
+</BlogLayout>
