@@ -1,0 +1,46 @@
+---
+import BibleLayout from '../../../layouts/BibleLayout.astro';
+import { getCollection } from 'astro:content';
+
+export function getStaticPaths() {
+  const topicLabels: Record<string, string> = {
+    testing: 'Testing',
+    backend: 'Backend',
+    frontend: 'Frontend',
+    architecture: 'Architecture',
+    tooling: 'Tooling',
+    'ci-cd': 'CI/CD',
+    documentation: 'Documentation',
+  };
+
+  return Object.keys(topicLabels).map(topic => ({
+    params: { topic },
+    props: { label: topicLabels[topic] },
+  }));
+}
+
+const { topic } = Astro.params;
+const { label } = Astro.props;
+
+const pages = (await getCollection('bible'))
+  .filter(p => p.data.topic === topic)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BibleLayout title={label} currentTopic={topic}>
+  <h1 class="text-3xl font-bold mb-6">{label}</h1>
+  {pages.length > 0 ? (
+    <ul class="space-y-4">
+      {pages.map(page => (
+        <li>
+          <a href={`/bible/${page.id}`} class="group block">
+            <h3 class="font-medium group-hover:text-blue-600">{page.data.title}</h3>
+            <p class="text-sm text-gray-600">{page.data.description}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="text-gray-500 text-sm">No pages in this topic yet.</p>
+  )}
+</BibleLayout>

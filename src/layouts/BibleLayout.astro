@@ -1,0 +1,67 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentTopic?: string;
+}
+
+const { title, description, currentTopic } = Astro.props;
+
+const allBible = await getCollection('bible');
+
+const topics = [
+  { slug: 'testing', label: 'Testing' },
+  { slug: 'backend', label: 'Backend' },
+  { slug: 'frontend', label: 'Frontend' },
+  { slug: 'architecture', label: 'Architecture' },
+  { slug: 'tooling', label: 'Tooling' },
+  { slug: 'ci-cd', label: 'CI/CD' },
+  { slug: 'documentation', label: 'Documentation' },
+];
+
+const pagesByTopic = topics.map(topic => ({
+  ...topic,
+  pages: allBible
+    .filter(p => p.data.topic === topic.slug)
+    .sort((a, b) => a.data.order - b.data.order),
+}));
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="flex gap-12">
+    <aside class="hidden md:block w-56 shrink-0">
+      <nav class="sticky top-8 space-y-6">
+        {pagesByTopic.map(topic => (
+          <div>
+            <h3 class:list={[
+              "text-xs font-semibold uppercase tracking-wider mb-2",
+              currentTopic === topic.slug ? "text-gray-900" : "text-gray-400"
+            ]}>
+              <a href={`/bible/${topic.slug}`}>{topic.label}</a>
+            </h3>
+            {topic.pages.length > 0 && (
+              <ul class="space-y-1">
+                {topic.pages.map(page => (
+                  <li>
+                    <a
+                      href={`/bible/${page.id}`}
+                      class="text-sm text-gray-600 hover:text-gray-900"
+                    >
+                      {page.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </nav>
+    </aside>
+    <div class="min-w-0 flex-1">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
