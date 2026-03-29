@@ -1,17 +1,60 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
 
+const recentPosts = (await getCollection('blog'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 5);
+
+const topics = [
+  { slug: 'testing', label: 'Testing' },
+  { slug: 'backend', label: 'Backend' },
+  { slug: 'frontend', label: 'Frontend' },
+  { slug: 'architecture', label: 'Architecture' },
+  { slug: 'tooling', label: 'Tooling' },
+  { slug: 'ci-cd', label: 'CI/CD' },
+  { slug: 'documentation', label: 'Documentation' },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Home">
+  <section class="mb-16">
+    <h1 class="text-3xl font-bold mb-4">The Engineering Bible</h1>
+    <p class="text-lg text-gray-600 leading-relaxed max-w-xl">
+      How I think about building software. Opinionated, evolving, and always open to being wrong.
+    </p>
+  </section>
+
+  <section class="mb-16">
+    <h2 class="text-xl font-semibold mb-6">Bible</h2>
+    <div class="grid grid-cols-2 gap-3">
+      {topics.map(topic => (
+        <a
+          href={`/bible/${topic.slug}`}
+          class="block p-4 border border-gray-200 rounded-lg hover:border-gray-400 transition-colors"
+        >
+          <span class="text-sm font-medium">{topic.label}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="text-xl font-semibold mb-6">Latest Posts</h2>
+    {recentPosts.length > 0 ? (
+      <ul class="space-y-4">
+        {recentPosts.map(post => (
+          <li>
+            <a href={`/blog/${post.id}`} class="group block">
+              <span class="text-sm text-gray-500">{post.data.date.toISOString().slice(0, 10)}</span>
+              <h3 class="font-medium group-hover:text-blue-600">{post.data.title}</h3>
+              <p class="text-sm text-gray-600">{post.data.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="text-gray-500 text-sm">No posts yet.</p>
+    )}
+  </section>
+</BaseLayout>
