@@ -1,0 +1,40 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Engineering bible and blog by midz' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} — midz.dev</title>
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body class="min-h-screen bg-white text-gray-900">
+    <nav class="border-b border-gray-200">
+      <div class="mx-auto max-w-3xl px-6 py-4 flex items-center gap-8">
+        <a href="/" class="font-semibold text-lg">midz.dev</a>
+        <div class="flex gap-6 text-sm text-gray-600">
+          <a href="/bible" class="hover:text-gray-900">Bible</a>
+          <a href="/blog" class="hover:text-gray-900">Blog</a>
+        </div>
+      </div>
+    </nav>
+    <main class="mx-auto max-w-3xl px-6 py-12">
+      <slot />
+    </main>
+    <footer class="border-t border-gray-200 mt-24">
+      <div class="mx-auto max-w-3xl px-6 py-8 text-sm text-gray-500">
+        &copy; {new Date().getFullYear()} midz.dev
+      </div>
+    </footer>
+  </body>
+</html>
